@@ -2,53 +2,83 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Приглашение</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Для тебя ✉️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card">
-    <h1>Привет! 💌</h1>
-    <p class="date" id="today"></p>
+  <div class="hearts" aria-hidden="true"></div>
 
-    <form id="invite">
-      <fieldset>
-        <legend>Куда пойдём?</legend>
-        <label><input type="radio" name="place" value="Кафе" required> Кафе</label>
-        <label><input type="radio" name="place" value="Кино"> Кино</label>
-        <label><input type="radio" name="place" value="Прогулка"> Прогулка</label>
-        <label><input type="radio" name="place" value="custom"> Свой вариант</label>
-        <input type="text" id="placeCustom" maxlength="100" placeholder="Напиши свой вариант">
-      </fieldset>
+  <main class="stage">
+    <!-- 1. Конверт -->
+    <section class="screen active" id="s-envelope">
+      <div class="envelope" id="envelope">
+        <div class="paper"><span>Открой меня 💌</span></div>
+        <div class="flap"></div>
+        <div class="front"></div>
+      </div>
+      <p class="hint">Нажми на письмо, чтобы открыть</p>
+    </section>
 
-      <fieldset>
-        <legend>Чем займёмся?</legend>
-        <label><input type="radio" name="activity" value="Поболтать" required> Поболтать</label>
-        <label><input type="radio" name="activity" value="Погулять"> Погулять</label>
-        <label><input type="radio" name="activity" value="custom"> Свой вариант</label>
-        <input type="text" id="activityCustom" maxlength="100" placeholder="Напиши свой вариант">
-      </fieldset>
-
-      <fieldset>
-        <legend>Во сколько?</legend>
-        <input type="time" id="time" required value="19:00">
-      </fieldset>
-
-      <p class="note" id="fromMe"></p>
-
-      <fieldset>
-        <legend>Ответ</legend>
-        <div class="answers">
-          <button type="button" class="answer" data-answer="Да">Да 💚</button>
-          <button type="button" class="answer" data-answer="Подумаю">Подумаю</button>
-          <button type="button" class="answer runaway" data-answer="Нет">Нет</button>
+    <!-- 2. Приглашение -->
+    <section class="screen" id="s-invite">
+      <div class="card">
+        <h1>Пойдёшь со мной?</h1>
+        <div class="row">
+          <button class="btn yes" id="yesBtn">Да 💚</button>
+          <button class="btn no" id="noBtn">Нет</button>
         </div>
-      </fieldset>
+      </div>
+    </section>
 
-      <button type="submit" id="send" disabled>Отправить</button>
-      <p id="status" role="status"></p>
-    </form>
+    <!-- 3. Место -->
+    <section class="screen" id="s-place">
+      <div class="card">
+        <h2>Где встретимся?</h2>
+        <button class="choice" data-place="Прогулка у меня в районе">Прогулка у меня в районе</button>
+        <button class="choice" data-place="Прогулка в центре">Прогулка в центре</button>
+      </div>
+    </section>
+
+    <!-- 4. Занятие -->
+    <section class="screen" id="s-activity">
+      <div class="card">
+        <h2>Чем займёмся?</h2>
+        <button class="choice" data-activity="Кофе">Кофе ☕</button>
+        <button class="choice" data-activity="Просто погулять">Просто погулять 🌿</button>
+      </div>
+    </section>
+
+    <!-- 5. Время -->
+    <section class="screen" id="s-time">
+      <div class="card">
+        <h2>Во сколько?</h2>
+        <div class="drums">
+          <div class="drum-wrap">
+            <div class="drum-label">часы</div>
+            <div class="drum" id="hoursDrum"></div>
+          </div>
+          <div class="drum-sep">:</div>
+          <div class="drum-wrap">
+            <div class="drum-label">минуты</div>
+            <div class="drum" id="minutesDrum"></div>
+          </div>
+        </div>
+        <button class="btn yes wide" id="confirmBtn">Подтвердить</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </section>
+
+    <!-- 6. Спасибо -->
+    <section class="screen" id="s-thanks">
+      <div class="card">
+        <h1>Спасибо! 💖</h1>
+        <p class="thanks-text">Жду нашу встречу с нетерпением.</p>
+      </div>
+    </section>
   </main>
+
   <script src="app.js"></script>
 </body>
 </html>
