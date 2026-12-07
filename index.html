@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Приглашение</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Привет! 💌</h1>
+    <p class="date" id="today"></p>
+
+    <form id="invite">
+      <fieldset>
+        <legend>Куда пойдём?</legend>
+        <label><input type="radio" name="place" value="Кафе" required> Кафе</label>
+        <label><input type="radio" name="place" value="Кино"> Кино</label>
+        <label><input type="radio" name="place" value="Прогулка"> Прогулка</label>
+        <label><input type="radio" name="place" value="custom"> Свой вариант</label>
+        <input type="text" id="placeCustom" maxlength="100" placeholder="Напиши свой вариант">
+      </fieldset>
+
+      <fieldset>
+        <legend>Чем займёмся?</legend>
+        <label><input type="radio" name="activity" value="Поболтать" required> Поболтать</label>
+        <label><input type="radio" name="activity" value="Погулять"> Погулять</label>
+        <label><input type="radio" name="activity" value="custom"> Свой вариант</label>
+        <input type="text" id="activityCustom" maxlength="100" placeholder="Напиши свой вариант">
+      </fieldset>
+
+      <fieldset>
+        <legend>Во сколько?</legend>
+        <input type="time" id="time" required value="19:00">
+      </fieldset>
+
+      <p class="note" id="fromMe"></p>
+
+      <fieldset>
+        <legend>Ответ</legend>
+        <div class="answers">
+          <button type="button" class="answer" data-answer="Да">Да 💚</button>
+          <button type="button" class="answer" data-answer="Подумаю">Подумаю</button>
+          <button type="button" class="answer runaway" data-answer="Нет">Нет</button>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="send" disabled>Отправить</button>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
