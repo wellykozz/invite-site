@@ -1,69 +1,80 @@
-const form = document.getElementById('invite');
-const sendBtn = document.getElementById('send');
-const statusEl = document.getElementById('status');
-const placeCustom = document.getElementById('placeCustom');
-const activityCustom = document.getElementById('activityCustom');
-let answer = null;
-
-// Дата всегда сегодняшняя, по местному времени того, кто открыл страницу
-const today = new Date();
-document.getElementById('today').textContent =
-  'Сегодня, ' + today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-
-// Текст от тебя: поменяй на свой
-document.getElementById('fromMe').textContent =
-  'От меня: давай встретимся, будет здорово ✨';
-
-// Поля «свой вариант» показываются только при выборе
-form.querySelectorAll('input[name="place"]').forEach(r =>
-  r.addEventListener('change', () => { placeCustom.style.display = r.value === 'custom' && r.checked ? 'block' : 'none'; }));
-form.querySelectorAll('input[name="activity"]').forEach(r =>
-  r.addEventListener('change', () => { activityCustom.style.display = r.value === 'custom' && r.checked ? 'block' : 'none'; }));
-placeCustom.style.display = 'none';
-activityCustom.style.display = 'none';
-
-// Выбор ответа
-form.querySelectorAll('.answer').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (btn.dataset.answer === 'Нет') return; // «Нет» убегает, см. ниже
-    answer = btn.dataset.answer;
-    form.querySelectorAll('.answer').forEach(b => b.classList.toggle('selected', b === btn));
-    sendBtn.disabled = false;
-  });
-});
-
-// Кнопка «Нет» убегает от курсора
-const no = form.querySelector('.runaway');
-no.addEventListener('mouseenter', moveNo);
-no.addEventListener('touchstart', e => { e.preventDefault(); moveNo(); }, { passive: false });
-function moveNo() {
-  const x = (Math.random() - 0.5) * 160;
-  const y = (Math.random() - 0.5) * 60;
-  no.style.transform = `translate(${x}px, ${y}px)`;
+// --- Экраны ---
+const screens = document.querySelectorAll('.screen');
+function show(id) {
+  screens.forEach(s => s.classList.toggle('active', s.id === id));
 }
 
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!answer) return;
+const answers = { place: '', activity: '' };
 
-  const placeRadio = form.querySelector('input[name="place"]:checked');
-  const activityRadio = form.querySelector('input[name="activity"]:checked');
+// --- Конверт ---
+const envelope = document.getElementById('envelope');
+envelope.addEventListener('click', () => {
+  if (envelope.classList.contains('open')) return;
+  envelope.classList.add('open');
+  setTimeout(() => show('s-invite'), 1000);
+});
+
+// --- Кнопка «Нет» убегает ---
+const noBtn = document.getElementById('noBtn');
+function runAway() {
+  const x = (Math.random() - 0.5) * 260;
+  const y = (Math.random() - 0.5) * 120;
+  noBtn.style.transform = `translate(${x}px, ${y}px)`;
+}
+noBtn.addEventListener('mouseenter', runAway);
+noBtn.addEventListener('touchstart', e => { e.preventDefault(); runAway(); }, { passive: false });
+noBtn.addEventListener('click', runAway);
+
+// --- «Да» открывает выбор места ---
+document.getElementById('yesBtn').addEventListener('click', () => show('s-place'));
+
+// --- Выбор места и занятия ---
+document.querySelectorAll('[data-place]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    answers.place = btn.dataset.place;
+    show('s-activity');
+  }));
+
+document.querySelectorAll('[data-activity]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    answers.activity = btn.dataset.activity;
+    show('s-time');
+  }));
+
+// --- Барабаны времени ---
+const ITEM_H = 50;
+const hours = Array.from({ length: 24 }, (_, i) => i);
+const minutes = Array.from({ length: 12 }, (_, i) => i * 5);
+
+function buildDrum(id, values, initialIndex) {
+  const el = document.getElementById(id);
+  el.innerHTML = values
+    .map(v => `<div class="drum-item">${String(v).padStart(2, '0')}</div>`)
+    .join('');
+  el.scrollTop = initialIndex * ITEM_H;
+  return () => values[Math.round(el.scrollTop / ITEM_H)] ?? values[initialIndex];
+}
+
+const getHour = buildDrum('hoursDrum', hours, 19);     // по умолчанию 19
+const getMinute = buildDrum('minutesDrum', minutes, 0); // по умолчанию 00
+
+// --- Подтверждение и отправка ---
+const confirmBtn = document.getElementById('confirmBtn');
+const statusEl = document.getElementById('status');
+
+confirmBtn.addEventListener('click', async () => {
+  const time =
+    String(getHour()).padStart(2, '0') + ':' + String(getMinute()).padStart(2, '0');
 
   const data = {
-    date: today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
-    time: document.getElementById('time').value,
-    place: placeRadio.value === 'custom' ? placeCustom.value.trim() : placeRadio.value,
-    activity: activityRadio.value === 'custom' ? activityCustom.value.trim() : activityRadio.value,
-    answer,
-    website: '' // honeypot: боты его заполнят, люди нет
+    date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
+    time,
+    place: answers.place,
+    activity: answers.activity,
+    answer: 'Да'
   };
 
-  if (!data.place || !data.activity) {
-    statusEl.textContent = 'Заполни свои варианты.';
-    return;
-  }
-
-  sendBtn.disabled = true;
+  confirmBtn.disabled = true;
   statusEl.textContent = 'Отправляю...';
 
   try {
@@ -73,9 +84,21 @@ form.addEventListener('submit', async e => {
       body: JSON.stringify(data)
     });
     if (!res.ok) throw new Error('bad status');
-    form.innerHTML = '<h1>Спасибо! 💌</h1><p>Ответ отправлен.</p>';
+    show('s-thanks');
   } catch {
     statusEl.textContent = 'Что-то пошло не так. Попробуй ещё раз.';
-    sendBtn.disabled = false;
+    confirmBtn.disabled = false;
   }
 });
+
+// --- Падающие сердечки ---
+const heartsBox = document.querySelector('.hearts');
+const emojis = ['💗', '💕', '✨', '🌸'];
+for (let i = 0; i < 14; i++) {
+  const s = document.createElement('span');
+  s.textContent = emojis[i % emojis.length];
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.animationDuration = 6 + Math.random() * 8 + 's';
+  s.style.animationDelay = -Math.random() * 10 + 's';
+  heartsBox.appendChild(s);
+}
