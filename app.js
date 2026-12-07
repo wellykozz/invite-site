@@ -6,20 +6,12 @@ function show(id) {
 
 const answers = { place: '', activity: '' };
 
-// --- Конверт: клапан «открывается» сменой символов ---
+// --- Конверт ---
 const envelope = document.getElementById('envelope');
-const closedArt = envelope.textContent;
-const openArt = `
-╔════════════════════════╗
-║                        ║
-║ ╲                    ╱ ║
-║   ╲      ✉       ╱     ║
-╚════════════════════════╝`;
 envelope.addEventListener('click', () => {
   if (envelope.classList.contains('open')) return;
   envelope.classList.add('open');
-  envelope.textContent = openArt;
-  setTimeout(() => show('s-invite'), 900);
+  setTimeout(() => show('s-invite'), 1000);
 });
 
 // --- Кнопка «Нет» убегает ---
@@ -63,8 +55,8 @@ function buildDrum(id, values, initialIndex) {
   return () => values[Math.round(el.scrollTop / ITEM_H)] ?? values[initialIndex];
 }
 
-const getHour = buildDrum('hoursDrum', hours, 19);
-const getMinute = buildDrum('minutesDrum', minutes, 0);
+const getHour = buildDrum('hoursDrum', hours, 19);     // по умолчанию 19
+const getMinute = buildDrum('minutesDrum', minutes, 0); // по умолчанию 00
 
 // --- Подтверждение и отправка ---
 const confirmBtn = document.getElementById('confirmBtn');
@@ -99,20 +91,14 @@ confirmBtn.addEventListener('click', async () => {
   }
 });
 
-// --- Партиклы-символы ---
-const particlesBox = document.querySelector('.particles');
-const symbols = ['♡', '♥', '✿', '❀', '✦', '✧', '⋆', '·'];
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!reduceMotion) {
-  const count = window.innerWidth < 600 ? 18 : 32;
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement('span');
-    s.textContent = symbols[i % symbols.length];
-    s.style.left = Math.random() * 100 + 'vw';
-    s.style.fontSize = 10 + Math.random() * 14 + 'px';
-    s.style.opacity = (0.3 + Math.random() * 0.5).toFixed(2);
-    s.style.animationDuration = 8 + Math.random() * 10 + 's';
-    s.style.animationDelay = -Math.random() * 15 + 's';
-    particlesBox.appendChild(s);
-  }
+// --- Падающие сердечки ---
+const heartsBox = document.querySelector('.hearts');
+const emojis = ['💗', '💕', '✨', '🌸'];
+for (let i = 0; i < 14; i++) {
+  const s = document.createElement('span');
+  s.textContent = emojis[i % emojis.length];
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.animationDuration = 6 + Math.random() * 8 + 's';
+  s.style.animationDelay = -Math.random() * 10 + 's';
+  heartsBox.appendChild(s);
 }
